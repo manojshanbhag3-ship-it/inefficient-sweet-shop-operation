@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: sugar-bliss
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SUGAR_BLISS_SHOPKEEPER_EMAIL
+        sync: false
+      - key: SUGAR_BLISS_COOKIE_SECURE
+        value: "1"
+      - key: SUGAR_BLISS_LOCAL_TEST_MODE
+        value: "0"

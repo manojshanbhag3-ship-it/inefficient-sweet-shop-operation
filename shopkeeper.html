@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183b37">
+  <link rel="icon" type="image/svg+xml" href="assets/sugar-bliss-icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+  <title>Sugar Bliss | Shopkeeper desk</title>
+  <style>
+    :root { font-family: "DM Sans", "Segoe UI", sans-serif; color: #193b37; background: #f7f8f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px max(18px, calc((100% - 1360px) / 2)); border-bottom: 1px solid #e6e9df; background: #fff; }
+    .order-alert-controls { display: flex; align-items: center; gap: 10px; }
+    .order-alert-status { color: #71817b; font-size: 11px; }
+    .order-alert-button { min-height: 38px; padding: 8px 12px; border: 1px solid #d5dfd4; border-radius: 8px; color: #193b37; background: #f7f8f2; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .order-alert-button:focus-visible { outline: 3px solid #e8bd62; outline-offset: 2px; }
+    .order-alert-button:disabled { cursor: default; opacity: .8; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #193b37; text-decoration: none; }
+    .brand-mark { width: 52px; height: 52px; flex: 0 0 auto; padding: 3px; border: 2px solid #e8bd62; border-radius: 50%; background: #fff; box-shadow: 0 2px 9px #193b3722; }
+    .brand-mosaic { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 2px; overflow: hidden; border-radius: 50%; background: #fff; }
+    .brand-mosaic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .brand-copy strong { display: block; font: italic 700 26px "Cormorant Garamond", Georgia, serif; letter-spacing: .01em; }
+    .brand-copy small { display: block; margin-top: 2px; color: #71817b; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    main { max-width: 1400px; margin: 0 auto; padding: 18px 12px; }
+    iframe { display: block; width: 100%; height: calc(100vh - 94px); min-height: 900px; border: 0; }
+    @media (max-width: 700px) {
+      header { min-height: 68px; padding: 10px 16px; }
+      .brand-mark { width: 46px; height: 46px; }
+      .brand-copy strong { font-size: 19px; }
+      .order-alert-controls { flex-direction: column-reverse; align-items: flex-end; gap: 3px; }
+      .order-alert-status { max-width: 180px; text-align: right; }
+      main { padding: 8px 0 16px; }
+      iframe { height: calc(100vh - 68px); min-height: 700px; }
+    }
+  </style>
+</head>
+<body data-role="shopkeeper">
+  <header>
+    <a class="brand" href="shopkeeper.html" aria-label="Sugar Bliss shopkeeper home">
+      <span class="brand-mark" aria-hidden="true" title="A mix of Indian sweets">
+        <span class="brand-mosaic">
+          <img src="https://images.pexels.com/photos/15014918/pexels-photo-15014918.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=96&amp;h=96&amp;fit=crop" alt="">
+          <img src="https://images.pexels.com/photos/10514163/pexels-photo-10514163.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=96&amp;h=96&amp;fit=crop" alt="">
+          <img src="https://images.pexels.com/photos/8659010/pexels-photo-8659010.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=96&amp;h=96&amp;fit=crop" alt="">
+          <img src="https://images.pexels.com/photos/39959155/pexels-photo-39959155.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=96&amp;h=96&amp;fit=crop" alt="">
+        </span>
+      </span>
+      <span class="brand-copy"><strong>Sugar Bliss</strong><small>Sweet moments, made fresh</small></span>
+    </a>
+    <div class="order-alert-controls">
+      <span id="order-notification-status" class="order-alert-status" role="status" aria-live="polite"></span>
+      <button id="enable-order-notifications" class="order-alert-button" type="button">Enable order alerts</button>
+    </div>
+  </header>
+  <main>
+    <iframe id="app-frame" src="about:blank" data-src="index.html?view=staff" title="Sugar Bliss shopkeeper desk" hidden></iframe>
+  </main>
+  <script>
+    const appFrame = document.getElementById("app-frame");
+    const notificationButton = document.getElementById("enable-order-notifications");
+    const notificationStatus = document.getElementById("order-notification-status");
+    function updateNotificationControls() {
+      if (typeof Notification === "undefined") {
+        notificationButton.disabled = true;
+        notificationButton.textContent = "Notifications unavailable";
+        notificationStatus.textContent = "This browser does not support notifications.";
+      } else if (Notification.permission === "granted") {
+        notificationButton.disabled = true;
+        notificationButton.textContent = "Order alerts enabled";
+        notificationStatus.textContent = "New orders will notify this browser.";
+      } else if (Notification.permission === "denied") {
+        notificationButton.disabled = true;
+        notificationButton.textContent = "Alerts blocked";
+        notificationStatus.textContent = "Allow notifications in this site's browser settings.";
+      } else {
+        notificationButton.disabled = false;
+        notificationButton.textContent = "Enable order alerts";
+        notificationStatus.textContent = "Turn on browser alerts for new orders.";
+      }
+    }
+    notificationButton.addEventListener("click", async () => {
+      try {
+        await Notification.requestPermission();
+        updateNotificationControls();
+      } catch (error) {
+        notificationStatus.textContent = `Could not enable order alerts: ${error.message || "permission request failed"}`;
+      }
+    });
+    updateNotificationControls();
+    window.addEventListener("message", event => {
+      if (event.source !== appFrame.contentWindow || event.origin !== window.location.origin || !event.data) return;
+      if (event.data.type === "mishti-app-height") {
+        const height = Number(event.data.height);
+        if (Number.isFinite(height) && height >= 0 && height < 50000) appFrame.style.height = `${Math.ceil(height)}px`;
+        return;
+      }
+      if (event.data.type !== "sugar-bliss-new-order") return;
+      const order = event.data.order;
+      if (!order || typeof order.id !== "string" || order.id.length > 32 ||
+          typeof order.name !== "string" || order.name.length > 100) return;
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+      try {
+        const notification = new Notification("New Sugar Bliss order", {
+          body: `${order.name} · ${order.id}`,
+          tag: `sugar-bliss-order-${order.id}`
+        });
+        notification.onclick = () => {
+          window.focus();
+          notification.close();
+        };
+      } catch (error) {
+        notificationStatus.textContent = `Could not show order notification: ${error.message || "browser error"}`;
+      }
+    });
+  </script>
+  <script src="auth.js" defer></script>
+</body>
+</html>

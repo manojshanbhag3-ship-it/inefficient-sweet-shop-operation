@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+sugar_bliss.sqlite3
+sugar_bliss.sqlite3-*
+.venv/
+.env
+!.env.example
