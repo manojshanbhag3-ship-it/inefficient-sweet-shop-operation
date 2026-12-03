@@ -21,6 +21,15 @@ load_dotenv(BASE_DIR / ".env")
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
 SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
+from supabase import create_client, Client
+
+supabase: Client | None = None
+
+if SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY:
+    supabase = create_client(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+    )
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 SHOPKEEPER_EMAIL = os.environ.get("SUGAR_BLISS_SHOPKEEPER_EMAIL", "").strip().lower()
 ACCESS_COOKIE = "sugar_bliss_access"
